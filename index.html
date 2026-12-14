@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snakes of "GreatLakes" — Campus Patrol</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Main 2D Graphic-Novel Campus Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Live In-Game Comic HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-top-left">
+      <div class="hero-frame">
+        <img class="hero-portrait-img" src="assets/hero-portrait.jpg" alt="Campus Runner Avatar" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='hero-portrait.jpg';}else if(this.dataset.fb==='1'&&window.HERO_PORTRAIT_DATA){this.dataset.fb='2';this.src=window.HERO_PORTRAIT_DATA;}" />
+        <div id="heroStateBadge" class="hero-state-badge">READY</div>
+      </div>
+
+      <div class="stats-panel comic-halftone">
+        <div class="energy-header">
+          <span>⚡ RUNNER ENERGY</span>
+          <span id="energyText">100 / 100</span>
+        </div>
+        <div class="energy-bar-outer">
+          <div id="energyFill" class="energy-bar-fill"></div>
+        </div>
+        <div class="metrics-row">
+          <div class="metric-pill metric-cash">
+            <span class="lbl">Cash</span>
+            <span id="cashText">₹100</span>
+          </div>
+          <div class="metric-pill metric-snakes">
+            <span class="lbl">Reported</span>
+            <span id="snakesText">0</span>
+          </div>
+          <div class="metric-pill metric-bites">
+            <span class="lbl">Bites</span>
+            <span id="bitesText">0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-top-right">
+      <div class="minimap-box">
+        <div class="minimap-header">
+          <span>SNAKES OF "GREATLAKES"</span>
+          <span>CAMPUS RADAR</span>
+        </div>
+        <canvas id="minimapCanvas" width="240" height="114"></canvas>
+      </div>
+      <div class="hud-mini-actions">
+        <button id="muteBtn" class="mini-btn" type="button">🔊 SOUND</button>
+        <button id="howToBtn" class="mini-btn" type="button">❓ GUIDE</button>
+      </div>
+    </div>
+
+    <div class="hud-bottom-left">
+      <div id="activeBuff" class="buff-pill hidden"></div>
+      <div class="zone-badge">📍 <span id="zoneName">Academic Amphitheater Plaza</span></div>
+    </div>
+
+    <div class="hud-copyright">Full copyright &amp; all rights belong to Vedang • Created by ABV Games</div>
+
+    <div class="hud-bottom-center">
+      <div id="actionBanner" class="action-banner hidden"></div>
+      <div id="shopDock" class="shop-dock hidden">
+        <div class="shop-dock-title">⚡ ENERGY SHOP</div>
+        <button class="drink-btn" type="button">
+          <span class="d-name">[1] Campus Lemon Fizz — ₹100</span>
+          <span class="d-meta">+30 Energy</span>
+        </button>
+        <button class="drink-btn" type="button">
+          <span class="d-name">[2] Volt Rush Energy — ₹200</span>
+          <span class="d-meta">+65 Energy + Speed Boost</span>
+        </button>
+        <button class="drink-btn" type="button">
+          <span class="d-name">[3] Hyper Nitro Surge — ₹350</span>
+          <span class="d-meta">Full 100⚡ + Repel Shield</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Title Screen -->
+  <div id="titleScreen" class="overlay-screen">
+    <div class="title-card">
+      <div class="title-art-pane">
+        <img class="hero-portrait-img" src="assets/hero-portrait.jpg" alt="Snakes of GreatLakes Hero" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='hero-portrait.jpg';}else if(this.dataset.fb==='1'&&window.HERO_PORTRAIT_DATA){this.dataset.fb='2';this.src=window.HERO_PORTRAIT_DATA;}" />
+        <div class="title-location-tag">📍 GREAT LAKES CAMPUS PREMISES • CHENNAI</div>
+      </div>
+
+      <div class="title-info-pane comic-halftone">
+        <div>
+          <div class="comic-kicker">CAMPUS WILDLIFE PATROL EDITION</div>
+          <h1 class="comic-title">SNAKES OF "GREATLAKES"</h1>
+          <p class="comic-subtitle">
+            Sprint across the Great Lakes Chennai campus premises, spot snakes hiding near lawns &amp; hostels,
+            and snap-report them before getting bitten! You <strong>never die</strong> — your patrol ends only
+            when your <strong>Energy hits 0</strong>. Spend earned cash at path-side Energy Drink Shops!
+          </p>
+        </div>
+
+        <div class="rules-grid">
+          <div class="rule-box">
+            <strong>📸 SPOT &amp; REPORT</strong>
+            Enter a snake's dashed green ring (stay outside the red strike ring!) and press <b>SPACE / E</b> to report &amp; earn ₹100–₹300+.
+          </div>
+          <div class="rule-box">
+            <strong>🐍 NO DEATH — ONLY DRAIN</strong>
+            Getting bitten shocks &amp; drains your Energy instead of killing you. Dodge lunges for bonus ₹25!
+          </div>
+          <div class="rule-box">
+            <strong>🥤 PATH-SIDE SHOPS</strong>
+            Hit Amphitheater Juice Bar, Play Area Volt Booth, or Gurukulam Night Canteen on your running path.
+          </div>
+          <div class="rule-box">
+            <strong>🏫 MASTER PLAN CAMPUS</strong>
+            Explore the Circular Amphitheater, Play Area, Basketball Court, Fruit Garden, Hostels &amp; ECR Gate.
+          </div>
+        </div>
+
+        <div class="controls-strip">
+          <span><span class="keycap">WASD / ARROWS</span> Run (or Click)</span>
+          <span><span class="keycap">SHIFT</span> Sprint</span>
+          <span><span class="keycap">SPACE / E</span> Report Snake</span>
+          <span><span class="keycap">1 / 2 / 3 / F</span> Buy Drink</span>
+        </div>
+
+        <button id="startBtn" class="comic-btn" type="button">START CAMPUS PATROL ▶</button>
+        <div class="copyright-footer">Full copyright &amp; all rights belong to Vedang • Created by ABV Games</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over (Energy Depleted) Screen -->
+  <div id="gameOverScreen" class="overlay-screen hidden">
+    <div class="gameover-card comic-halftone">
+      <div class="gameover-portrait">
+        <img class="hero-portrait-img" src="assets/hero-portrait.jpg" alt="Exhausted Runner" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='hero-portrait.jpg';}else if(this.dataset.fb==='1'&&window.HERO_PORTRAIT_DATA){this.dataset.fb='2';this.src=window.HERO_PORTRAIT_DATA;}" />
+      </div>
+      <div class="comic-kicker">ENERGY DEPLETED • PATROL COMPLETE</div>
+      <h2 class="comic-title" style="font-size: 46px; margin-bottom: 6px;">OUT OF ENERGY!</h2>
+      <p class="comic-subtitle" style="margin-bottom: 10px;">
+        Rank Achieved: <strong id="goRank" style="color: var(--cyan);">Campus Jogger</strong>
+      </p>
+
+      <div class="summary-grid">
+        <div class="summary-stat">
+          <div id="goSnakes" class="val">0</div>
+          <div class="key">Snakes Reported</div>
+        </div>
+        <div class="summary-stat">
+          <div id="goCash" class="val">₹0</div>
+          <div class="key">Total Cash Earned</div>
+        </div>
+        <div class="summary-stat">
+          <div id="goDrinks" class="val">0</div>
+          <div class="key">Energy Drinks Bought</div>
+        </div>
+        <div class="summary-stat">
+          <div id="goBites" class="val">0</div>
+          <div class="key">Snake Bites Survived</div>
+        </div>
+      </div>
+
+      <button id="restartBtn" class="comic-btn" type="button">RUN AGAIN ⚡</button>
+      <div class="copyright-footer">Full copyright &amp; all rights belong to Vedang • Created by ABV Games</div>
+    </div>
+  </div>
+
+  <script src="portraitData.js"></script>
+  <script src="campusMap.js"></script>
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
