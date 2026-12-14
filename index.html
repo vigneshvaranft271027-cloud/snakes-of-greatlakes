@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snakes of "GreatLakes" — Campus Patrol</title>
+  <link rel="stylesheet" href="styles.css?v=5" />
+</head>
+<body>
+  <!-- Main 2D Graphic-Novel Campus Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Live In-Game Comic HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-top-left">
+      <div class="hero-frame">
+        <img class="hero-portrait-img" src="assets/hero-portrait.jpg" alt="Campus Runner Avatar" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='hero-portrait.jpg';}else if(this.dataset.fb==='1'&&window.HERO_PORTRAIT_DATA){this.dataset.fb='2';this.src=window.HERO_PORTRAIT_DATA;}" />
+        <div id="heroStateBadge" class="hero-state-badge">READY</div>
+      </div>
+
+      <div class="stats-panel comic-halftone">
+        <div class="energy-header">
+          <span>⚡ RUNNER ENERGY</span>
+          <span id="energyText">100 / 100</span>
+        </div>
+        <div class="energy-bar-outer">
+          <div id="energyFill" class="energy-bar-fill"></div>
+        </div>
+        <div class="metrics-row">
+          <div class="metric-pill metric-cash">
+            <span class="lbl">Cash</span>
+            <span id="cashText">₹100</span>
+          </div>
+          <div class="metric-pill metric-snakes">
+            <span class="lbl">Reported</span>
+            <span id="snakesText">0</span>
+          </div>
+          <div class="metric-pill metric-bites">
+            <span class="lbl">Bites</span>
+            <span id="bitesText">0</span>
+          </div>
+          <div class="metric-pill metric-treats">
+            <span class="lbl">Treats</span>
+            <span id="treatsText">0</span>
+          </div>
+          <div class="metric-pill metric-cats">
+            <span class="lbl">Cats</span>
+            <span id="catsText">0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-top-right">
+      <div class="minimap-box">
+        <div class="minimap-header">
+          <span>SNAKES OF "GREATLAKES"</span>
+          <span>CAMPUS RADAR</span>
+        </div>
+        <canvas id="minimapCanvas" width="270" height="106"></canvas>
+      </div>
+      <div class="hud-mini-actions">
+        <button id="muteBtn" class="mini-btn" type="button">🔊 SOUND</button>
+        <button id="howToBtn" class="mini-btn" type="button">❓ GUIDE</button>
+      </div>
+    </div>
+
+    <div class="hud-bottom-left">
+      <div id="activeBuff" class="buff-pill hidden"></div>
+      <div class="zone-badge">📍 <span id="zoneName">Academic Amphitheater Plaza</span></div>
+    </div>
+
+    <div class="hud-copyright">Full copyright &amp; all rights belong to Vedang • Created by ABV Games</div>
+
+    <div class="hud-bottom-center">
+      <div id="actionBanner" class="action-banner hidden"></div>
+      <div id="shopDock" class="shop-dock hidden">
+        <div id="shopDockTitle" class="shop-dock-title">⚡ SHOP</div>
+        <div id="shopItemsContainer" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Title Screen -->
+  <div id="titleScreen" class="overlay-screen">
+    <div class="title-card">
+      <div class="title-art-pane">
+        <img class="hero-portrait-img" src="assets/hero-portrait.jpg" alt="Snakes of GreatLakes Hero" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='hero-portrait.jpg';}else if(this.dataset.fb==='1'&&window.HERO_PORTRAIT_DATA){this.dataset.fb='2';this.src=window.HERO_PORTRAIT_DATA;}" />
+        <div class="title-location-tag">📍 GREAT LAKES CAMPUS PREMISES • CHENNAI</div>
+      </div>
+
+      <div class="title-info-pane comic-halftone">
+        <div>
+          <div class="comic-kicker">CAMPUS WILDLIFE PATROL EDITION</div>
+          <h1 class="comic-title">SNAKES OF "GREATLAKES"</h1>
+          <p class="comic-subtitle">
+            Sprint across the Great Lakes Chennai campus premises, spot snakes hiding near lawns &amp; hostels,
+            and snap-report them before getting bitten! You <strong>never die</strong> — your patrol ends only
+            when your <strong>Energy hits 0</strong>. Spend earned cash at path-side Energy Drink Shops!
+          </p>
+        </div>
+
+        <div class="rules-grid">
+          <div class="rule-box">
+            <strong>📸 REPORT OR TAME CATS</strong>
+            Press <b>SPACE / E</b> in green rings to report snakes, or buy treats at <b>[D] DD Store</b> &amp; press <b>T</b> to tame Ginger, Grey &amp; Black cats that kill snakes for you!
+          </div>
+          <div class="rule-box">
+            <strong>🛡️ SECURITY GATE (S)</strong>
+            Wait inside <b>S - Security</b> to scan &amp; cross outside campus to <b>[A] Akka Shop</b> &amp; <b>[C] Chatter Box</b>!
+          </div>
+          <div class="rule-box">
+            <strong>☕ CHENNAI BEVERAGES (B)</strong>
+            Fuel up on Tea, Coffee, Puffs &amp; Maggi at <b>[B] Chennai Beverages</b> — no death, patrol ends only at 0 Energy.
+          </div>
+          <div class="rule-box">
+            <strong>🏫 GREAT LAKES CAMPUS</strong>
+            Explore Kaveri, Neidhal, Marudham, Mullai, Kurunji, Executive Hostel, Hunger Box, Indoor Gym &amp; Play Area!
+          </div>
+        </div>
+
+        <div class="controls-strip">
+          <span><span class="keycap">WASD / ARROWS</span> Run</span>
+          <span><span class="keycap">SHIFT</span> Sprint</span>
+          <span><span class="keycap">SPACE / E</span> Report</span>
+          <span><span class="keycap">T</span> Tame Cat</span>
+          <span><span class="keycap">1–4 / F</span> Buy</span>
+        </div>
+
+        <button id="startBtn" class="comic-btn" type="button">START CAMPUS PATROL ▶</button>
+        <div class="copyright-footer">Full copyright &amp; all rights belong to Vedang • Created by ABV Games</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over (Energy Depleted) Screen -->
+  <div id="gameOverScreen" class="overlay-screen hidden">
+    <div class="gameover-card comic-halftone">
+      <div class="gameover-portrait">
+        <img class="hero-portrait-img" src="assets/hero-portrait.jpg" alt="Exhausted Runner" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='hero-portrait.jpg';}else if(this.dataset.fb==='1'&&window.HERO_PORTRAIT_DATA){this.dataset.fb='2';this.src=window.HERO_PORTRAIT_DATA;}" />
+      </div>
+      <div class="comic-kicker">ENERGY DEPLETED • PATROL COMPLETE</div>
+      <h2 class="comic-title" style="font-size: 46px; margin-bottom: 6px;">OUT OF ENERGY!</h2>
+      <p class="comic-subtitle" style="margin-bottom: 10px;">
+        Rank Achieved: <strong id="goRank" style="color: var(--cyan);">Campus Jogger</strong>
+      </p>
+
+      <div class="summary-grid">
+        <div class="summary-stat">
+          <div id="goSnakes" class="val">0</div>
+          <div class="key">Snakes Reported</div>
+        </div>
+        <div class="summary-stat">
+          <div id="goCash" class="val">₹0</div>
+          <div class="key">Total Cash Earned</div>
+        </div>
+        <div class="summary-stat">
+          <div id="goDrinks" class="val">0</div>
+          <div class="key">Shop Items Bought</div>
+        </div>
+        <div class="summary-stat">
+          <div id="goBites" class="val">0</div>
+          <div class="key">Bites Survived</div>
+        </div>
+      </div>
+      <p class="comic-subtitle" style="margin:-10px 0 14px;font-size:12px;">
+        🐱 Cats Tamed: <strong id="goCats" style="color:var(--cyan);">0</strong> • Cat Snake Kills: <strong id="goCatKills" style="color:var(--green);">0</strong>
+      </p>
+
+      <button id="restartBtn" class="comic-btn" type="button">RUN AGAIN ⚡</button>
+      <div class="copyright-footer">Full copyright &amp; all rights belong to Vedang • Created by ABV Games</div>
+    </div>
+  </div>
+
+  <script src="portraitData.js?v=5"></script>
+  <script src="campusMap.js?v=5"></script>
+  <script src="audio.js?v=5"></script>
+  <script src="game.js?v=5"></script>
+</body>
+</html>
